@@ -2,7 +2,7 @@
 
 ## Translator's Note
 
-Bhante Mankadawala Sudassana Thero is a highly renowned and respected monk, the founder of the Labunoruwakanda Forest Monastery (Aranya Senasanaya), who has had an immense influence on Sri Lankan Buddhism.
+Bhante Mankadawala Sudassana Thero is a highly renowned and respected monk, one of the founders of the Labunoruwakanda Forest Monastery (Aranya Senasanaya), who has had an immense influence on Sri Lankan Buddhism.
 
 Unlike the more well-known national traditions of Theravada Buddhism, such as the Burmese and Thai traditions, the Sri Lankan tradition remains little known to the English-speaking reader — not least due to the language barrier: a significant part of its living heritage exists only in the Sinhalese language and has never before been translated into other languages. This book is an attempt to fill this gap.
 
