@@ -162,9 +162,8 @@ packages (`@react-native-vector-icons/ionicons`, `@react-native-vector-icons/oct
   left-edge swipe-back gesture.
 - `animationDuration: 150` — snappy. Tune in `RootStack`'s `screenOptions` if you want a different feel.
 
-`@react-navigation/native` and `@react-navigation/native-stack` are **not** direct dependencies. The former still
-arrives transitively via `expo-router` (and is sufficient for that internal use). Don't `npm install` them — under
-SDK 56 `expo-doctor` flags any direct dep on `@react-navigation/*` as incompatible with `expo-router`.
+`@react-navigation/native` and `@react-navigation/native-stack` are **not** dependencies: `expo-router` bundles its own
+navigation core and no longer installs them transitively. Don't `npm install` them or import from `@react-navigation/*`.
 
 ## Screens routing
 
@@ -307,5 +306,5 @@ now uses `expo-router`'s file-based routing exclusively — see [Screens routing
 ### EAS Build fails on `npm ci` with TypeScript peer-dep ERESOLVE
 
 Expected — that's what `.npmrc` (`legacy-peer-deps=true`) at the project root is for. Several transitive
-`peerOptional` ranges across Expo SDK 56 and `react-i18next@^15.6.1` don't fully agree on TypeScript 5 vs 6. The
+`peerOptional` ranges across Expo SDK 58 and `react-i18next@^15.6.1` don't fully agree on TypeScript 5 vs 6. The
 `.npmrc` flag mirrors how we install locally; without it, `expo doctor` and the EAS install step both fail.

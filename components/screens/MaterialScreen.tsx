@@ -136,14 +136,14 @@ export default function MaterialScreen() {
                         image: ({url}: ImageRendererProps) => {
                             if (imgSources[url]) {
                                 const imgSrc = imgSources[url];
-                                const {width, height} = Image.resolveAssetSource(imgSrc);
+                                const asset = Image.resolveAssetSource(imgSrc);
                                 return (
                                     <Image
                                         source={imgSrc}
                                         style={{
                                             resizeMode: 'contain',
                                             flex: 1,
-                                            aspectRatio: width / height,
+                                            aspectRatio: asset?.width && asset.height ? asset.width / asset.height : undefined,
                                         }}
                                     />
                                 );

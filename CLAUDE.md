@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About the App
 
-Bhāvanā is a React Native (Expo SDK 56) meditation app for Theravāda Buddhist practice. It provides a timed meditation session with optional Pali recitations, plus a library of Buddhist teachings (sermons) as Markdown files in Russian and English.
+Bhāvanā is a React Native (Expo SDK 58) meditation app for Theravāda Buddhist practice. It provides a timed meditation session with optional Pali recitations, plus a library of Buddhist teachings (sermons) as Markdown files in Russian and English.
 
 ## Commands
 
@@ -57,7 +57,7 @@ Routing is **file-based via `expo-router`** — there is no manual stack navigat
 
 The `<Stack/>` in `app/_layout.tsx` configures per-screen options (theme-driven `contentStyle` / `headerStyle` / `headerTintColor`, plus iOS-only native headers for the About sub-screens with `t(...)` titles). Transition animation is pinned: `animation: 'ios_from_right'` (iOS-style slide with parallax on both platforms; also enables left-edge swipe-back on Android) at `animationDuration: 150` (snappy — feel free to tune in `RootStack`'s `screenOptions`).
 
-`@react-navigation/native` and `@react-navigation/native-stack` are **not** direct dependencies — `@react-navigation/native` ships transitively via `expo-router` and is sufficient for our usage; if you `npm install @react-navigation/native` directly, `expo-doctor` will flag it under SDK 56's compatibility rules.
+`@react-navigation/native` and `@react-navigation/native-stack` are **not** dependencies: `expo-router` bundles its own navigation core and no longer installs them transitively. Don't add them, and don't import from `@react-navigation/*`.
 
 ### Screens
 
@@ -153,4 +153,4 @@ Several components branch on `Platform.OS === 'ios'` for header visibility and `
 
 ### .npmrc
 
-The project root has `.npmrc` with `legacy-peer-deps=true`. Without it, EAS Build's `npm ci` fails on the TypeScript 5 vs 6 peerOptional clash between Expo SDK 56 transitive deps and `react-i18next@^15.6.1`. Local installs use the same resolution.
+The project root has `.npmrc` with `legacy-peer-deps=true`. Without it, EAS Build's `npm ci` fails on the TypeScript 5 vs 6 peerOptional clash between Expo SDK 58 transitive deps and `react-i18next@^15.6.1`. Local installs use the same resolution.
