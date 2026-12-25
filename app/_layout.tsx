@@ -27,6 +27,7 @@ const RootStack = () => {
             <Stack.Screen name="index" options={{headerShown: false}}/>
             <Stack.Screen name="meditation" options={{headerShown: false}}/>
             <Stack.Screen name="settings" options={{headerShown: false}}/>
+            <Stack.Screen name="authors" options={{headerShown: false}}/>
             <Stack.Screen name="materials" options={{headerShown: false}}/>
             <Stack.Screen name="material/[key]" options={{headerShown: false}}/>
             <Stack.Screen name="about-project" options={{headerShown: false}}/>

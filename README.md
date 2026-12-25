@@ -30,7 +30,8 @@ screen implementation in `components/screens/`:
 | `/`                        | `app/index.tsx`             | `components/screens/HomeScreen.tsx`                         |
 | `/meditation?h=&m=`        | `app/meditation.tsx`        | `components/screens/MeditationScreen.tsx`                   |
 | `/settings`                | `app/settings.tsx`          | `components/screens/SettingsScreen.tsx`                     |
-| `/materials?type=…`        | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                |
+| `/authors`                 | `app/authors.tsx`           | `components/screens/AuthorsListScreen.tsx`                  |
+| `/materials?author=…`      | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                |
 | `/material/:key`           | `app/material/[key].tsx`    | `components/screens/MaterialScreen.tsx`                     |
 | `/about-project`           | `app/about-project.tsx`     | `components/screens/AboutProjectScreen.tsx`                 |
 | `/about`                   | `app/about/index.tsx`       | `components/screens/about/AboutScreen.tsx`                  |
@@ -185,15 +186,18 @@ The format is following: MaterialKey, require with path to russian md file, requ
 
 Example:
 ```typescript
-    'SantaSukha': [require('@/components/screens/materials/content/sermons/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/SantaSukhaEn.md')],
+    'gnanaseeha_SantaSukha': [require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaEn.md')],
 ```
 
 If you have images in new materials you should support it in `imgSources` in `MaterialScreen.tsx`. Image lookup happens
 inside the `renderers.image` callback passed to `<Markdown />` — the markdown `![](src-without-ext)` is matched against
 the `imgSources` keys.
 
-If it's by Venerable Rakwane Gnanaseeka then add key to `SERMONS_MATERIALS_LIST`, based on that we render his name in
-the beginning of the page.
+Sermons go to the `materials` list of their author in `AUTHORS` (`SermonsRoutingList.ts`); the author's name shown at the
+top of the page is taken from there. Recitations go to `RECITATIONS_MATERIALS_LIST`.
+
+To add a new author: extend `AuthorKey` and `AUTHORS`, add the author's name to both languages in
+`components/i18n/index.ts` (referenced by `nameKey`), and put the texts in `content/sermons/<author>/`.
 
 # Release new version
 

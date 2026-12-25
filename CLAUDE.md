@@ -66,7 +66,8 @@ The `<Stack/>` in `app/_layout.tsx` configures per-screen options (theme-driven 
 | `/`                  | `app/index.tsx`             | `components/screens/HomeScreen.tsx`                         | Landing: navigate to Meditation, Materials, Settings, About |
 | `/meditation`        | `app/meditation.tsx`        | `components/screens/MeditationScreen.tsx`                   | Timed session with countdown timer; plays recitations or gong based on settings (`?h=&m=` query) |
 | `/settings`          | `app/settings.tsx`          | `components/screens/SettingsScreen.tsx`                     | Toggle theme, language, sound, recitations, font size, recitation source |
-| `/materials`         | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                | Lists sermons or recitations (`?type=sermons|recitations`) |
+| `/authors`           | `app/authors.tsx`           | `components/screens/AuthorsListScreen.tsx`                  | Lists sermon authors |
+| `/materials`         | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                | Lists an author's sermons (`?author=gnanaseeha`) or, without `author`, the recitations |
 | `/material/:key`     | `app/material/[key].tsx`    | `components/screens/MaterialScreen.tsx`                     | Renders a `.md` file via `react-native-nitro-markdown` |
 | `/about-project`     | `app/about-project.tsx`     | `components/screens/AboutProjectScreen.tsx`                 | Hub for About sub-screens |
 | `/about`             | `app/about/index.tsx`       | `components/screens/about/AboutScreen.tsx`                  | App overview + sermon shortcuts |
@@ -80,13 +81,15 @@ Adding a new screen: create the implementation under `components/screens/`, add 
 ### Content system
 
 Buddhist teaching content lives in `components/screens/materials/content/`:
-- `sermons/` — Markdown files in `*Ru.md` / `*En.md` pairs
-- `recitations/` — same structure
+- `sermons/<author>/` — Markdown files in `*Ru.md` / `*En.md` pairs, one folder per author (`gnanaseeha/`, `sudassana/`, `kumarakassapa/`). Sermon keys are prefixed with the author folder name: `gnanaseeha_Anicca` ↔ `sermons/gnanaseeha/AniccaRu.md`
+- `recitations/` — same `*Ru.md` / `*En.md` pairs, without author folders or key prefixes
 - `images/` — images referenced by `src` name in Markdown (custom renderer in `MaterialScreen`)
 
 `MaterialScreen` resolves Markdown by `materialKey` (URL segment) + `settings.language` via a static map (`materialsListMap`). Images in Markdown use filenames without extensions as `src`; the `renderers.image` callback passed to `<Markdown />` maps these to `require()` calls via `imgSources`.
 
 `MaterialKey` is derived from the keys of the EN translation object in `components/i18n/index.ts` — adding a new material requires updating translations, `SermonsRoutingList.ts`, `materialsListMap`, and the Markdown files.
+
+`SermonsRoutingList.ts` holds `AUTHORS` (author → name translation key + ordered sermon keys), the single source for the authors screen, each author's list, and the name shown above a sermon (`getAuthorByMaterial`).
 
 ### Theming
 

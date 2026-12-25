@@ -60,11 +60,11 @@ export default function HomeScreen() {
                 {t('start')}
             </NavButton>
 
-            <NavButton navigate={() => router.navigate({pathname: '/materials', params: {type: 'sermons'}})}>
+            <NavButton navigate={() => router.navigate('/authors')}>
                 {t('StudyScreen')}
             </NavButton>
 
-            <NavButton navigate={() => router.navigate({pathname: '/materials', params: {type: 'recitations'}})}>
+            <NavButton navigate={() => router.navigate('/materials')}>
                 {t('Recitations')}
             </NavButton>
 

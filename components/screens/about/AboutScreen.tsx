@@ -151,8 +151,8 @@ export default function AboutScreen() {
 
             <MainContent
                 onRecitationsPress={() => navigateToSermon('AllRecitations')}
-                onPanchaNivaranaPress={() => navigateToSermon('PanchaNivarana')}
-                onVipassanupakkilesaPress={() => navigateToSermon('Vipassanupakkilesa')}
+                onPanchaNivaranaPress={() => navigateToSermon('gnanaseeha_PanchaNivarana')}
+                onVipassanupakkilesaPress={() => navigateToSermon('gnanaseeha_Vipassanupakkilesa')}
                 isRuLanguage={language === RU_LANGUAGE}
             />
 
