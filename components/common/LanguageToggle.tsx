@@ -2,8 +2,7 @@ import {FONT_SIZE_HEADER, ICON_HIT_SLOP} from "@/components/styles/global";
 import {Text, TouchableOpacity} from "react-native";
 import React from "react";
 import {useSettings} from "@/components/contexts/SettingsContext";
-import {StyleProp} from "react-native/Libraries/StyleSheet/StyleSheet";
-import {ViewStyle} from "react-native/Libraries/StyleSheet/StyleSheetTypes";
+import type {StyleProp, ViewStyle} from "react-native";
 import {RU_LANGUAGE} from "@/components/constatnts";
 import {useThemePalette} from "@/components/styles/useThemedStyles";
 

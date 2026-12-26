@@ -39,10 +39,14 @@ const MainContent = ({
                 ума». Именно оно чаще всего переводится словом «медитация».
             </SimpleText>
             <SimpleText>
-                Вся информация из этого приложения основана на Трипитаке (палийском каноне) и проповедях бханте Ракване
-                Ньянасихи — настоятеля буддийского лесного монастыря Читтавивека (Шри-Ланка), и доступна на{' '}
-                <TextWithLink url={'https://samatha-vipassana.com/'}>официальном сайте монастыря</TextWithLink>, а также
-                в книге{' '}<TextWithLink url={'https://samatha-vipassana.com/article/bhavana-art-of-the-mind-ru/bhavana-book/'}>«Bhāvanā — искусство ума»</TextWithLink>.
+                Вся информация из этого приложения основана на Трипитаке (палийском каноне) и проповедях монахов
+                традиции тхеравада и доступна на{' '}
+                <TextWithLink url={'https://samatha-vipassana.com/'}>официальном сайте монастыря</TextWithLink>.
+                Основная часть материалов — проповеди бханте Ракване Ньянасихи, настоятеля буддийского лесного монастыря
+                Читтавивека (Шри-Ланка). Они также вошли в книгу{' '}
+                <TextWithLink url={'https://samatha-vipassana.com/article/bhavana-art-of-the-mind-ru/bhavana-book/'}>«Bhāvanā — искусство ума»</TextWithLink>.
+                Кроме того, в приложение вошли проповеди бханте Манкадавалы Судассаны, одного из основателей лесного
+                монастыря Лабуноруваканда, и его ученика бханте Котмале Кумаракассапы, настоятеля этого монастыря.
             </SimpleText>
             <SimpleText>
                 Для практики медитации важно найти себе компетентного учителя, желательно монаха, а также самому
@@ -89,11 +93,15 @@ const MainContent = ({
                 mind.&#34; It is this term that is most often translated as &#34;meditation.&#34;
             </SimpleText>
             <SimpleText>
-                All information in this application is based on the Tipitaka (Pali Canon) and the sermons of Venerable
-                Rakwane Gnanaseeha, the abbot of the Chittaviveka Buddhist Forest Monastery (Sri Lanka), and is available
-                on the{' '}<TextWithLink url={'https://samatha-vipassana.com/en'}>
-                monastery&#39;s official website</TextWithLink>, as well as in the book{' '}<TextWithLink
+                All information in this application is based on the Tipitaka (Pali Canon) and the sermons of monks of the
+                Theravada tradition, and is available on the{' '}<TextWithLink url={'https://samatha-vipassana.com/en'}>
+                monastery&#39;s official website</TextWithLink>. Most of the materials are sermons by Venerable Rakwane
+                Gnanaseeha, the abbot of the Chittaviveka Buddhist Forest Monastery (Sri Lanka). They are also included
+                in the book{' '}<TextWithLink
                 url={'https://samatha-vipassana.com/en/article/bhavana-the-art-of-the-mind-en/bhavana-the-art-of-the-mind/'}>&#34;Bhāvanā - The Art of the Mind&#34;</TextWithLink>.
+                The application also includes sermons by Venerable Mankadawala Sudassana, one of the founders of
+                the Labunoruwakanda Forest Monastery, and his disciple, Venerable Kothmale Kumarakassapa, the abbot of
+                that monastery.
             </SimpleText>
             <SimpleText>
                 For meditation practice, it is critical to find a competent teacher, preferably a monk, and to diligently
@@ -151,8 +159,8 @@ export default function AboutScreen() {
 
             <MainContent
                 onRecitationsPress={() => navigateToSermon('AllRecitations')}
-                onPanchaNivaranaPress={() => navigateToSermon('PanchaNivarana')}
-                onVipassanupakkilesaPress={() => navigateToSermon('Vipassanupakkilesa')}
+                onPanchaNivaranaPress={() => navigateToSermon('gnanaseeha_PanchaNivarana')}
+                onVipassanupakkilesaPress={() => navigateToSermon('gnanaseeha_Vipassanupakkilesa')}
                 isRuLanguage={language === RU_LANGUAGE}
             />
 

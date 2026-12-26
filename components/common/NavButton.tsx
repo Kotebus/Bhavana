@@ -1,8 +1,7 @@
 import React, {PropsWithChildren} from "react";
 import {Text, TouchableOpacity} from "react-native";
 import {useGlobalStyles} from "@/components/styles/useThemedStyles";
-import {StyleProp} from "react-native/Libraries/StyleSheet/StyleSheet";
-import {ViewStyle} from "react-native/Libraries/StyleSheet/StyleSheetTypes";
+import type {StyleProp, ViewStyle} from "react-native";
 
 interface INavButtonProps extends PropsWithChildren {
     navigate: () => void;

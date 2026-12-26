@@ -9,7 +9,7 @@ import {useSettings} from "../contexts/SettingsContext";
 import {loadMarkdownAsset} from "@/components/services/MarkdownLoader";
 import BackNavHeader from "@/components/common/BackNavHeader";
 import TextSizeControl from "@/components/common/TextSizeControl";
-import {SERMONS_MATERIALS_LIST} from "@/components/screens/materials/SermonsRoutingList";
+import {getAuthorByMaterial} from "@/components/screens/materials/SermonsRoutingList";
 import {useTranslation} from "react-i18next";
 import {RU_LANGUAGE} from "@/components/constatnts";
 import {useGlobalStyles, useThemePalette} from "@/components/styles/useThemedStyles";
@@ -20,22 +20,25 @@ type MaterialMap = {
 };
 
 const materialsListMap: MaterialMap = {
-    'SantaSukha': [require('@/components/screens/materials/content/sermons/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/SantaSukhaEn.md')],
-    'PanchaNivarana': [require('@/components/screens/materials/content/sermons/PanchaNivaranaRu.md'), require('@/components/screens/materials/content/sermons/PanchaNivaranaEn.md')],
-    'DanaSilaBhavana': [require('@/components/screens/materials/content/sermons/DanaSilaBhavanaRu.md'), require('@/components/screens/materials/content/sermons/DanaSilaBhavanaEn.md')],
-    'Salayatana': [require('@/components/screens/materials/content/sermons/SalayatanaRu.md'), require('@/components/screens/materials/content/sermons/SalayatanaEn.md')],
-    'Viveka': [require('@/components/screens/materials/content/sermons/VivekaRu.md'), require('@/components/screens/materials/content/sermons/VivekaEn.md')],
-    'Sankhara': [require('@/components/screens/materials/content/sermons/SankharaRu.md'), require('@/components/screens/materials/content/sermons/SankharaEn.md')],
-    'PanchaKkhandha': [require('@/components/screens/materials/content/sermons/PanchaKkhandhaRu.md'), require('@/components/screens/materials/content/sermons/PanchaKkhandhaEn.md')],
-    'Anicca': [require('@/components/screens/materials/content/sermons/AniccaRu.md'), require('@/components/screens/materials/content/sermons/AniccaEn.md')],
-    'YonisoManasikara': [require('@/components/screens/materials/content/sermons/YonisoManasikaraRu.md'), require('@/components/screens/materials/content/sermons/YonisoManasikaraEn.md')],
-    'Vipassanupakkilesa': [require('@/components/screens/materials/content/sermons/VipassanupakkilesaRu.md'), require('@/components/screens/materials/content/sermons/VipassanupakkilesaEn.md')],
-    'Sankharaloka': [require('@/components/screens/materials/content/sermons/SankharaLokaRu.md'), require('@/components/screens/materials/content/sermons/SankharaLokaEn.md')],
-    'Vedananupassana': [require('@/components/screens/materials/content/sermons/VedananupassanaRu.md'), require('@/components/screens/materials/content/sermons/VedananupassanaEn.md')],
-    'Kama': [require('@/components/screens/materials/content/sermons/KamaRu.md'), require('@/components/screens/materials/content/sermons/KamaEn.md')],
-    'Dhatu18': [require('@/components/screens/materials/content/sermons/Dhatu18Ru.md'), require('@/components/screens/materials/content/sermons/Dhatu18En.md')],
-    'Upasamanussati': [require('@/components/screens/materials/content/sermons/UpasamanussatiRu.md'), require('@/components/screens/materials/content/sermons/UpasamanussatiEn.md')],
-    'SankappaRago': [require('@/components/screens/materials/content/sermons/SankappaRagoRu.md'), require('@/components/screens/materials/content/sermons/SankappaRagoEn.md')],
+    'gnanaseeha_SantaSukha': [require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaEn.md')],
+    'gnanaseeha_PanchaNivarana': [require('@/components/screens/materials/content/sermons/gnanaseeha/PanchaNivaranaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/PanchaNivaranaEn.md')],
+    'gnanaseeha_DanaSilaBhavana': [require('@/components/screens/materials/content/sermons/gnanaseeha/DanaSilaBhavanaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/DanaSilaBhavanaEn.md')],
+    'gnanaseeha_Salayatana': [require('@/components/screens/materials/content/sermons/gnanaseeha/SalayatanaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SalayatanaEn.md')],
+    'gnanaseeha_Viveka': [require('@/components/screens/materials/content/sermons/gnanaseeha/VivekaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/VivekaEn.md')],
+    'gnanaseeha_Sankhara': [require('@/components/screens/materials/content/sermons/gnanaseeha/SankharaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SankharaEn.md')],
+    'gnanaseeha_PanchaKkhandha': [require('@/components/screens/materials/content/sermons/gnanaseeha/PanchaKkhandhaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/PanchaKkhandhaEn.md')],
+    'gnanaseeha_Anicca': [require('@/components/screens/materials/content/sermons/gnanaseeha/AniccaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/AniccaEn.md')],
+    'gnanaseeha_YonisoManasikara': [require('@/components/screens/materials/content/sermons/gnanaseeha/YonisoManasikaraRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/YonisoManasikaraEn.md')],
+    'gnanaseeha_Vipassanupakkilesa': [require('@/components/screens/materials/content/sermons/gnanaseeha/VipassanupakkilesaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/VipassanupakkilesaEn.md')],
+    'gnanaseeha_SankharaLoka': [require('@/components/screens/materials/content/sermons/gnanaseeha/SankharaLokaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SankharaLokaEn.md')],
+    'gnanaseeha_Vedananupassana': [require('@/components/screens/materials/content/sermons/gnanaseeha/VedananupassanaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/VedananupassanaEn.md')],
+    'gnanaseeha_Kama': [require('@/components/screens/materials/content/sermons/gnanaseeha/KamaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/KamaEn.md')],
+    'gnanaseeha_Dhatu18': [require('@/components/screens/materials/content/sermons/gnanaseeha/Dhatu18Ru.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/Dhatu18En.md')],
+    'gnanaseeha_Upasamanussati': [require('@/components/screens/materials/content/sermons/gnanaseeha/UpasamanussatiRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/UpasamanussatiEn.md')],
+    'gnanaseeha_SankappaRago': [require('@/components/screens/materials/content/sermons/gnanaseeha/SankappaRagoRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SankappaRagoEn.md')],
+    'sudassana_KammapathaVara': [require('@/components/screens/materials/content/sermons/sudassana/KammapathaVaraRu.md'), require('@/components/screens/materials/content/sermons/sudassana/KammapathaVaraEn.md')],
+    'sudassana_Unconditioned': [require('@/components/screens/materials/content/sermons/sudassana/UnconditionedRu.md'), require('@/components/screens/materials/content/sermons/sudassana/UnconditionedEn.md')],
+    'kumarakassapa_VipassanaSammaDitthi': [require('@/components/screens/materials/content/sermons/kumarakassapa/VipassanaSammaDitthiRu.md'), require('@/components/screens/materials/content/sermons/kumarakassapa/VipassanaSammaDitthiEn.md')],
     'AllRecitations': [require('@/components/screens/materials/content/recitations/RecitationsRu.md'), require('@/components/screens/materials/content/recitations/RecitationsEn.md')],
     'Namaskaras': [require('@/components/screens/materials/content/recitations/NamaskarasRu.md'), require('@/components/screens/materials/content/recitations/NamaskarasEn.md')],
     'Qualities': [require('@/components/screens/materials/content/recitations/ThreeJevelsQualitiesRu.md'), require('@/components/screens/materials/content/recitations/ThreeJevelsQualitiesEn.md')],
@@ -88,8 +91,8 @@ export default function MaterialScreen() {
         );
     }
 
-    //If it's a sermon of Venerable Rakwane Gnanaseeha we will show his name at the top.
-    const isSermon = SERMONS_MATERIALS_LIST.includes(materialKey);
+    //If the material has an author (i.e. it's a sermon) we will show their name at the top.
+    const author = getAuthorByMaterial(materialKey);
     const isIos = Platform.OS === 'ios';
     const containerStyles = [
         globalStyles.scrollContainer,
@@ -100,13 +103,13 @@ export default function MaterialScreen() {
             <BackNavHeader onBack={() => router.back()}>
                 <TextSizeControl onChange={setTextSize}/>
             </BackNavHeader>
-            {isSermon &&
+            {author &&
                 <Text style={{
                     alignSelf: 'flex-end',
                     fontSize: textSize,
                     color: palette.text,
                 }}>
-                    {t('TeacherName')}
+                    {t(author.nameKey)}
                 </Text>
             }
                 <Markdown
@@ -133,14 +136,14 @@ export default function MaterialScreen() {
                         image: ({url}: ImageRendererProps) => {
                             if (imgSources[url]) {
                                 const imgSrc = imgSources[url];
-                                const {width, height} = Image.resolveAssetSource(imgSrc);
+                                const asset = Image.resolveAssetSource(imgSrc);
                                 return (
                                     <Image
                                         source={imgSrc}
                                         style={{
                                             resizeMode: 'contain',
                                             flex: 1,
-                                            aspectRatio: width / height,
+                                            aspectRatio: asset?.width && asset.height ? asset.width / asset.height : undefined,
                                         }}
                                     />
                                 );
