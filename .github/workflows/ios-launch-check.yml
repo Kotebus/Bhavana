@@ -1,0 +1,70 @@
+name: iOS launch check
+
+on:
+  push:
+    branches: [ci/ios-launch-check]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  launch:
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Show toolchain
+        run: |
+          xcodebuild -version
+          xcrun simctl list runtimes
+      - run: npm ci
+      - run: npx expo prebuild -p ios --clean
+      - name: Build Release
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/BhavanaArtofTheMind.xcworkspace \
+            -scheme BhavanaArtofTheMind -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/dd" ARCHS=arm64 \
+            COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO \
+            > "$RUNNER_TEMP/build.log" 2>&1 || { grep -E 'error:' "$RUNNER_TEMP/build.log"; tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
+      - name: Launch on iPhone and iPad
+        run: |
+          mkdir -p out
+          APP="$RUNNER_TEMP/dd/Build/Products/Release-iphonesimulator/BhavanaArtofTheMind.app"
+          codesign -f -s - "$APP"
+          ID=com.kotebus.bhavana
+          failed=0
+          for family in "iPhone 17" "iPad Air 11-inch"; do
+            UDID=$(xcrun simctl list devices available -j | jq -r --arg f "$family" \
+              '[.devices | to_entries | sort_by(.key) | reverse[] | select(.key | test("iOS-27")) | .value[] | select(.name | startswith($f))][0].udid')
+            [ "$UDID" != null ] || { echo "::error::No iOS 27 $family simulator"; failed=1; continue; }
+            xcrun simctl boot "$UDID"
+            xcrun simctl bootstatus "$UDID"
+            xcrun simctl install "$UDID" "$APP"
+            xcrun simctl launch "$UDID" "$ID" || true
+            sleep 30
+            if xcrun simctl spawn "$UDID" launchctl list | grep -q "$ID"; then
+              echo "$family: running after 30s"
+            else
+              echo "::error::$family: app is not running after 30s"; failed=1
+            fi
+            xcrun simctl io "$UDID" screenshot "out/$family.png" || true
+            xcrun simctl spawn "$UDID" log show --last 2m --style compact \
+              --predicate 'process == "BhavanaArtofTheMind"' > "out/$family.log" || true
+            xcrun simctl shutdown "$UDID"
+          done
+          sleep 10
+          cp ~/Library/Logs/DiagnosticReports/Bhavana* out/ 2>/dev/null || true
+          ls -la out
+          exit $failed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-launch-check
+          path: out
