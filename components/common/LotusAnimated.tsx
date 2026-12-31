@@ -1,7 +1,6 @@
 import React, {useRef} from "react";
 import {Animated} from "react-native";
-import {StyleProp} from "react-native/Libraries/StyleSheet/StyleSheet";
-import {ImageStyle} from "react-native/Libraries/StyleSheet/StyleSheetTypes";
+import type {StyleProp, ImageStyle} from "react-native";
 import {useSettings} from "@/components/contexts/SettingsContext";
 
 export interface ILotusAnimatedProps {

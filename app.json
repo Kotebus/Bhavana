@@ -2,7 +2,7 @@
   "expo": {
     "name": "Bhavana - Art of The Mind",
     "slug": "bhavana",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "bhavana",
@@ -19,8 +19,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.kotebus.bhavana",
-      "targetSdkVersion": 36
+      "package": "com.kotebus.bhavana"
     },
     "web": {
       "bundler": "metro",
@@ -41,7 +40,8 @@
       "expo-localization",
       "expo-font",
       "expo-asset",
-      "expo-audio"
+      "expo-audio",
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true

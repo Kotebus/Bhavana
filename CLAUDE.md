@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## About the App
 
-Bhāvanā is a React Native (Expo SDK 56) meditation app for Theravāda Buddhist practice. It provides a timed meditation session with optional Pali recitations, plus a library of Buddhist teachings (sermons) as Markdown files in Russian and English.
+Bhāvanā is a React Native (Expo SDK 58) meditation app for Theravāda Buddhist practice. It provides a timed meditation session with optional Pali recitations, plus a library of Buddhist teachings (sermons) as Markdown files in Russian and English.
 
 ## Commands
 
@@ -57,7 +57,7 @@ Routing is **file-based via `expo-router`** — there is no manual stack navigat
 
 The `<Stack/>` in `app/_layout.tsx` configures per-screen options (theme-driven `contentStyle` / `headerStyle` / `headerTintColor`, plus iOS-only native headers for the About sub-screens with `t(...)` titles). Transition animation is pinned: `animation: 'ios_from_right'` (iOS-style slide with parallax on both platforms; also enables left-edge swipe-back on Android) at `animationDuration: 150` (snappy — feel free to tune in `RootStack`'s `screenOptions`).
 
-`@react-navigation/native` and `@react-navigation/native-stack` are **not** direct dependencies — `@react-navigation/native` ships transitively via `expo-router` and is sufficient for our usage; if you `npm install @react-navigation/native` directly, `expo-doctor` will flag it under SDK 56's compatibility rules.
+`@react-navigation/native` and `@react-navigation/native-stack` are **not** dependencies: `expo-router` bundles its own navigation core and no longer installs them transitively. Don't add them, and don't import from `@react-navigation/*`.
 
 ### Screens
 
@@ -66,7 +66,8 @@ The `<Stack/>` in `app/_layout.tsx` configures per-screen options (theme-driven 
 | `/`                  | `app/index.tsx`             | `components/screens/HomeScreen.tsx`                         | Landing: navigate to Meditation, Materials, Settings, About |
 | `/meditation`        | `app/meditation.tsx`        | `components/screens/MeditationScreen.tsx`                   | Timed session with countdown timer; plays recitations or gong based on settings (`?h=&m=` query) |
 | `/settings`          | `app/settings.tsx`          | `components/screens/SettingsScreen.tsx`                     | Toggle theme, language, sound, recitations, font size, recitation source |
-| `/materials`         | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                | Lists sermons or recitations (`?type=sermons|recitations`) |
+| `/authors`           | `app/authors.tsx`           | `components/screens/AuthorsListScreen.tsx`                  | Lists sermon authors |
+| `/materials`         | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                | Lists an author's sermons (`?author=gnanaseeha`) or, without `author`, the recitations |
 | `/material/:key`     | `app/material/[key].tsx`    | `components/screens/MaterialScreen.tsx`                     | Renders a `.md` file via `react-native-nitro-markdown` |
 | `/about-project`     | `app/about-project.tsx`     | `components/screens/AboutProjectScreen.tsx`                 | Hub for About sub-screens |
 | `/about`             | `app/about/index.tsx`       | `components/screens/about/AboutScreen.tsx`                  | App overview + sermon shortcuts |
@@ -80,13 +81,15 @@ Adding a new screen: create the implementation under `components/screens/`, add 
 ### Content system
 
 Buddhist teaching content lives in `components/screens/materials/content/`:
-- `sermons/` — Markdown files in `*Ru.md` / `*En.md` pairs
-- `recitations/` — same structure
+- `sermons/<author>/` — Markdown files in `*Ru.md` / `*En.md` pairs, one folder per author (`gnanaseeha/`, `sudassana/`, `kumarakassapa/`). Sermon keys are prefixed with the author folder name: `gnanaseeha_Anicca` ↔ `sermons/gnanaseeha/AniccaRu.md`
+- `recitations/` — same `*Ru.md` / `*En.md` pairs, without author folders or key prefixes
 - `images/` — images referenced by `src` name in Markdown (custom renderer in `MaterialScreen`)
 
 `MaterialScreen` resolves Markdown by `materialKey` (URL segment) + `settings.language` via a static map (`materialsListMap`). Images in Markdown use filenames without extensions as `src`; the `renderers.image` callback passed to `<Markdown />` maps these to `require()` calls via `imgSources`.
 
 `MaterialKey` is derived from the keys of the EN translation object in `components/i18n/index.ts` — adding a new material requires updating translations, `SermonsRoutingList.ts`, `materialsListMap`, and the Markdown files.
+
+`SermonsRoutingList.ts` holds `AUTHORS` (author → name translation key + ordered sermon keys), the single source for the authors screen, each author's list, and the name shown above a sermon (`getAuthorByMaterial`).
 
 ### Theming
 
@@ -146,8 +149,9 @@ Several components branch on `Platform.OS === 'ios'` for header visibility and `
 `eas.json` is set to `cli.appVersionSource: "remote"` with `build.production.autoIncrement: true`. That means the Android `versionCode` is **managed by EAS**, not by `android/app/build.gradle` (which is regenerated by `prebuild --clean` anyway). When bumping for a release:
 
 - `versionName` lives in `app.json` (`expo.version`) and `package.json`. Bump both together.
+- Once a version is approved in the App Store, it is closed for new builds (errors 90062 / 90186). Bump `expo.version` **before** running the iOS build: the version is baked into the binary, so a rejected build can't be resubmitted. `npm version <x.y.z> --no-git-tag-version` updates `package.json` and `package-lock.json`; edit `app.json` by hand.
 - `versionCode` is auto-incremented by EAS on every production build. To realign with Play Store (e.g. after re-creating the EAS counter), use `eas build:version:get -p android` and `eas build:version:set -p android`.
 
 ### .npmrc
 
-The project root has `.npmrc` with `legacy-peer-deps=true`. Without it, EAS Build's `npm ci` fails on the TypeScript 5 vs 6 peerOptional clash between Expo SDK 56 transitive deps and `react-i18next@^15.6.1`. Local installs use the same resolution.
+The project root has `.npmrc` with `legacy-peer-deps=true`. Without it, EAS Build's `npm ci` fails on the TypeScript 5 vs 6 peerOptional clash between Expo SDK 58 transitive deps and `react-i18next@^15.6.1`. Local installs use the same resolution.

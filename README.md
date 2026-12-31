@@ -11,10 +11,16 @@ This app available on [Google Play](https://play.google.com/store/apps/details?i
 The Pali word "bhāvanā" means "development of the mind" or "purification of the mind". It is this term that is most
 often translated as "meditation".
 
-All information in this application is based on the Tipitaka (Pali Canon) and the sermons of [Venerable Rakwane
-Gnanaseeha](https://samatha-vipassana.com/en/teacher/), the abbot of the Chittaviveka Buddhist Forest Monastery (Sri
-Lanka), and is available on the monastery's [official website](http://samatha-vipassana.com/en), as well as in the book
-"[Bhāvanā - The Art of the Mind](http://samatha-vipassana.com/en/books)".
+All information in this application is based on the Tipitaka (Pali Canon) and the sermons of monks of the Theravada
+tradition, and is available on the monastery's [official website](http://samatha-vipassana.com/en). The application
+includes sermons by:
+
+- [Venerable Rakwane Gnanaseeha](https://samatha-vipassana.com/en/teacher/), the abbot of the Chittaviveka Buddhist
+  Forest Monastery (Sri Lanka) — most of the materials, also included in the book
+  "[Bhāvanā - The Art of the Mind](http://samatha-vipassana.com/en/books)"
+- Venerable Mankadawala Sudassana, one of the founders of the Labunoruwakanda Forest Monastery (Sri Lanka)
+- Venerable Kothmale Kumarakassapa, a disciple of Venerable Mankadawala Sudassana and the abbot of the Labunoruwakanda
+  Forest Monastery
 
 The application contains a timer for meditation with the ability to listen to recitations, as well as information for
 studying the Word of Buddha, dedicated to both samatha and vipassana in particular, and the practice of Theravada
@@ -30,7 +36,8 @@ screen implementation in `components/screens/`:
 | `/`                        | `app/index.tsx`             | `components/screens/HomeScreen.tsx`                         |
 | `/meditation?h=&m=`        | `app/meditation.tsx`        | `components/screens/MeditationScreen.tsx`                   |
 | `/settings`                | `app/settings.tsx`          | `components/screens/SettingsScreen.tsx`                     |
-| `/materials?type=…`        | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                |
+| `/authors`                 | `app/authors.tsx`           | `components/screens/AuthorsListScreen.tsx`                  |
+| `/materials?author=…`      | `app/materials.tsx`         | `components/screens/MaterialsListScreen.tsx`                |
 | `/material/:key`           | `app/material/[key].tsx`    | `components/screens/MaterialScreen.tsx`                     |
 | `/about-project`           | `app/about-project.tsx`     | `components/screens/AboutProjectScreen.tsx`                 |
 | `/about`                   | `app/about/index.tsx`       | `components/screens/about/AboutScreen.tsx`                  |
@@ -42,6 +49,10 @@ screen implementation in `components/screens/`:
 The root `app/_layout.tsx` wires up the global providers (Audio, Settings, i18n) and configures a single themed
 `<Stack/>` for all routes. Screens read URL parameters with `useLocalSearchParams()` and navigate with `router.push(...)` /
 `router.back()` from `expo-router`.
+
+The **authors screen** (`Study` on the home screen) lists the sermon authors; each one leads to the **materials list
+screen** with their sermons. `/materials` without the `author` parameter shows the recitations (`Recitations` on the home
+screen).
 
 The **individual material screen** renders `.md` files from `components/screens/materials/content` using
 [`react-native-nitro-markdown`](https://www.npmjs.com/package/react-native-nitro-markdown) — a Nitro-modules-powered
@@ -151,9 +162,8 @@ packages (`@react-native-vector-icons/ionicons`, `@react-native-vector-icons/oct
   left-edge swipe-back gesture.
 - `animationDuration: 150` — snappy. Tune in `RootStack`'s `screenOptions` if you want a different feel.
 
-`@react-navigation/native` and `@react-navigation/native-stack` are **not** direct dependencies. The former still
-arrives transitively via `expo-router` (and is sufficient for that internal use). Don't `npm install` them — under
-SDK 56 `expo-doctor` flags any direct dep on `@react-navigation/*` as incompatible with `expo-router`.
+`@react-navigation/native` and `@react-navigation/native-stack` are **not** dependencies: `expo-router` bundles its own
+navigation core and no longer installs them transitively. Don't `npm install` them or import from `@react-navigation/*`.
 
 ## Screens routing
 
@@ -172,28 +182,33 @@ Routing is file-based via `expo-router`. To add a new screen:
 
 ## Adding new material (aka sermon or anything rendered from markdown - .md)
 
-Add it to localisation file (`materialsEn` and `materialsRu` accordingly): `components/i18n/index.ts`.
+Every material exists in two languages and has a unique key (`MaterialKey`). Sermons are grouped by author: the author's
+folder name is also the prefix of the key, e.g. `gnanaseeha_SantaSukha` ↔ `sermons/gnanaseeha/SantaSukhaRu.md`.
+Recitations have neither author folders nor prefixes.
 
-After adding new localisation keys it will be available via `MaterialKey` in routing list, so you should add it there as
-well: `components/screens/materials/SermonsRoutingList.ts`.
+1. Put the `*Ru.md` and `*En.md` files into `components/screens/materials/content/sermons/<author>/` (or
+   `content/recitations/`). Don't repeat the author's name at the top of a sermon — the app shows it above the text.
+2. Add the title to both `materialsEn` and `materialsRu` in `components/i18n/index.ts`. `MaterialKey` is derived from the
+   keys of `materialsEn`.
+3. Add the key to a list in `components/screens/materials/SermonsRoutingList.ts`: the author's `materials` in `AUTHORS`
+   for a sermon, `RECITATIONS_MATERIALS_LIST` for a recitation. The order here is the order of the buttons.
+4. Add the files to `materialsListMap` in `components/screens/MaterialScreen.tsx` — the Russian file first, then the
+   English one:
+   ```typescript
+   'gnanaseeha_SantaSukha': [require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/gnanaseeha/SantaSukhaEn.md')],
+   ```
+5. If the material has images, add them to `imgSources` in `MaterialScreen.tsx`. Image lookup happens inside the
+   `renderers.image` callback passed to `<Markdown />` — the markdown `![](src-without-ext)` is matched against the
+   `imgSources` keys.
 
-Then you should support it in `components/screens/MaterialScreen.tsx`.
+## Adding a new author
 
-Add new material data to `materialsListMap` in `MaterialScreen.tsx`.
-
-The format is following: MaterialKey, require with path to russian md file, require with path to english md file.
-
-Example:
-```typescript
-    'SantaSukha': [require('@/components/screens/materials/content/sermons/SantaSukhaRu.md'), require('@/components/screens/materials/content/sermons/SantaSukhaEn.md')],
-```
-
-If you have images in new materials you should support it in `imgSources` in `MaterialScreen.tsx`. Image lookup happens
-inside the `renderers.image` callback passed to `<Markdown />` — the markdown `![](src-without-ext)` is matched against
-the `imgSources` keys.
-
-If it's by Venerable Rakwane Gnanaseeka then add key to `SERMONS_MATERIALS_LIST`, based on that we render his name in
-the beginning of the page.
+1. Create the folder `components/screens/materials/content/sermons/<author>/`.
+2. Add the author's name to both languages in `components/i18n/index.ts` (like `SudassanaName`).
+3. In `SermonsRoutingList.ts` add the folder name to `AuthorKey` and an entry to `AUTHORS` with `nameKey` (the translation
+   key from the previous step) and `materials`.
+4. Add the sermons as described above.
+5. Mention the author in `AboutScreen.tsx` and `AboutSermonsScreen.tsx` (`components/screens/about/`).
 
 # Release new version
 
@@ -291,5 +306,5 @@ now uses `expo-router`'s file-based routing exclusively — see [Screens routing
 ### EAS Build fails on `npm ci` with TypeScript peer-dep ERESOLVE
 
 Expected — that's what `.npmrc` (`legacy-peer-deps=true`) at the project root is for. Several transitive
-`peerOptional` ranges across Expo SDK 56 and `react-i18next@^15.6.1` don't fully agree on TypeScript 5 vs 6. The
+`peerOptional` ranges across Expo SDK 58 and `react-i18next@^15.6.1` don't fully agree on TypeScript 5 vs 6. The
 `.npmrc` flag mirrors how we install locally; without it, `expo doctor` and the EAS install step both fail.

@@ -1,20 +1,16 @@
 import React from 'react';
 import {View, FlatList, StyleSheet, Platform} from 'react-native';
 import {router} from "expo-router";
-import {useTranslation} from "react-i18next";
-import {IMaterial} from "@/components/screens/materials/SermonsRoutingList";
 import BackNavHeader from "@/components/common/BackNavHeader";
 import {NavButton} from "@/components/common/NavButton";
-import {MaterialKey} from "@/components/i18n";
 import {useGlobalStyles} from "@/components/styles/useThemedStyles";
 
-export interface IMaterialsListProps {
-    contentList: IMaterial[];
-    navigate: (materialKey: MaterialKey) => void;
+export interface IMaterialsListProps<K extends string> {
+    contentList: {key: K; label: string}[];
+    navigate: (key: K) => void;
 }
 
-export const MaterialsList = ({ contentList, navigate } : IMaterialsListProps)=> {
-    const {t} = useTranslation();
+export const MaterialsList = <K extends string>({ contentList, navigate } : IMaterialsListProps<K>)=> {
     const globalStyles = useGlobalStyles();
 
     const isIos = Platform.OS === 'ios';
@@ -24,16 +20,16 @@ export const MaterialsList = ({ contentList, navigate } : IMaterialsListProps)=>
             {isIos && <BackNavHeader onBack={() => router.back()}/>}
             <FlatList
                 data={contentList}
-                keyExtractor={item => item.id.toString()}
+                keyExtractor={item => item.key}
                 renderItem={({item, index}) => (
                     <NavButton
-                        navigate={() => navigate(item.materialKey)}
+                        navigate={() => navigate(item.key)}
                         additionalButtonStyle={[
                             styles.button,
                             isIos && index === 0 ? styles.firstButtonIos : undefined,
                         ]}
                     >
-                        {t(item.materialKey)}
+                        {item.label}
                     </NavButton>
                 )}
             />
