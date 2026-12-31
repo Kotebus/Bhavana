@@ -1,6 +1,7 @@
 import React, {createContext, useContext, PropsWithChildren} from 'react';
 import {useAudioPlayer} from "expo-audio";
 import {AudioPlayer} from "expo-audio/src/AudioModule.types";
+import {cancelPendingSounds} from "@/components/services/AudioHelper";
 
 //Recitations by bhante Asankhata
 const recitationsBeforeSessionSourceByBhanteAsankhata = require('../../assets/sounds/asankhata/recitationsBeforeSession.mp3');
@@ -40,6 +41,7 @@ export const AudioProvider = ({ children } : PropsWithChildren) => {
     const playerGong = useAudioPlayer(gongSource);
 
     const stopAllPlayers = () => {
+        cancelPendingSounds();
         stopPlayerIfLoaded(recitationsBeforeSessionByBhatneAsankhata);
         stopPlayerIfLoaded(recitationsEndSessionByBhatneAsankhata);
         stopPlayerIfLoaded(recitationsBeforeSessionByBhatneGnanaseeha);
