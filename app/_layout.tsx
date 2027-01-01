@@ -1,3 +1,4 @@
+import {AudioDiag} from "@/components/AudioDiag";
 import React, {PropsWithChildren, useEffect} from "react";
 import {SettingsProvider} from "@/components/contexts/SettingsContext";
 import {I18nextProvider, useTranslation} from "react-i18next";
@@ -82,6 +83,7 @@ const AppContainer = () => {
                 <I18nextProvider i18n={i18n}>
                     <ThemedShell>
                         <RootStack/>
+                        <AudioDiag/>
                     </ThemedShell>
                 </I18nextProvider>
             </SettingsProvider>
